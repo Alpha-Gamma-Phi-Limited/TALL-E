@@ -1,5 +1,4 @@
 import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
-
 import { ProductFilters } from "../hooks/useProductSearchParams";
 
 type Props = {
@@ -9,24 +8,22 @@ type Props = {
   autoFocus?: boolean;
 };
 
+const placeholders: Record<string, string> = {
+  pharmaceuticals: "Search medicines, ingredients, strengths\u2026",
+  beauty: "Search skincare, makeup, brands\u2026",
+  "home-appliances": "Search appliances, models, brands\u2026",
+  supplements: "Search supplements, brands, categories\u2026",
+  "pet-goods": "Search pet food, toys, brands\u2026",
+};
+
 export default function SearchBar({ filters, setFilters, onSearch, autoFocus }: Props) {
-  const searchPlaceholder =
-    filters.vertical === "pharmaceuticals"
-      ? "Search by product name, ingredient, strength"
-      : filters.vertical === "beauty"
-        ? "Search by product name, brand, skin concern"
-        : filters.vertical === "home-appliances"
-          ? "Search by product name, model, brand"
-          : filters.vertical === "supplements"
-            ? "Search by product name, brand, category"
-            : filters.vertical === "pet-goods"
-              ? "Search by product name, pet type, brand"
-            : "Search by product name, model, GTIN";
+  const placeholder = placeholders[filters.vertical ?? ""] ?? "Search products, models, GTINs\u2026";
 
   return (
-    <div className="search-control">
-      <MagnifyingGlassIcon width={18} height={18} />
+    <div className="search-bar">
+      <MagnifyingGlassIcon className="search-bar-icon" width={18} height={18} />
       <input
+        className="search-bar-input"
         value={filters.q}
         onChange={(e) => setFilters({ q: e.target.value })}
         onKeyDown={(e) => {
@@ -34,11 +31,19 @@ export default function SearchBar({ filters, setFilters, onSearch, autoFocus }: 
             onSearch(filters.q ?? "");
           }
         }}
-        placeholder={searchPlaceholder}
+        placeholder={placeholder}
         aria-label="Search products"
-        // eslint-disable-next-line jsx-a11y/no-autofocus
         autoFocus={autoFocus}
       />
+      {filters.q && (
+        <button
+          className="search-bar-clear"
+          onClick={() => setFilters({ q: "" })}
+          aria-label="Clear search"
+        >
+          &times;
+        </button>
+      )}
     </div>
   );
 }
